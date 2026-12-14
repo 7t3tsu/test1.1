@@ -3,131 +3,148 @@
 namespace Task_2_1
 {
     /// <summary>
-    /// Что нужно посчитать.
+    /// Перечислимый тип для выбора действия.
     /// </summary>
     enum ActionType
     {
-        /// <summary>
-        /// Ничего не выбрано (значение по умолчанию).
-        /// </summary>
+        /// <summary> Значение по умолчанию. </summary>
         None = 0,
 
-        /// <summary>
-        /// Периметр и площадь треугольника.
-        /// </summary>
-        Triangle = 1,
+        /// <summary> Периметр и площадь треугольника. </summary>
+        Triangle,
 
-        /// <summary>
-        /// Длина отрезка.
-        /// </summary>
-        Segment = 2
+        /// <summary> Длина отрезка. </summary>
+        Segment,
+    }
+
+    /// <summary>
+    /// Коды ошибок.
+    /// </summary>
+    enum ErrorCode
+    {
+        /// <summary> Значение по умолчанию. </summary>
+        None,
+
+        /// <summary> Неправильное преобразование к типу Enum. </summary>
+        ConvertEnum,
+
+        /// <summary> Неправильное преобразование к вещественному числу. </summary>
+        ConvertToDouble,
+
+        /// <summary> Невозможно построить треугольник. </summary>
+        DomainTriangle,
+
+        /// <summary> Неправильный выбор действия. </summary>
+        ActionType,
     }
 
     internal class Program
     {
         /// <summary>
-        /// Допуск для сравнения вещественных чисел (см. стандарт IEEE 754).
+        /// Основная функция.
         /// </summary>
-        private const double Epsilon = 1e-9;
-
-        /// <summary>
-        /// Пункт меню: периметр и площадь треугольника.
-        /// </summary>
-        private const string TriangleMenuItem = "1 - периметр и площадь треугольника";
-
-        /// <summary>
-        /// Пункт меню: длина отрезка.
-        /// </summary>
-        private const string SegmentMenuItem = "2 - длина отрезка";
-
-        /// <summary>
-        /// Главная функция программы.
-        /// </summary>
-        static void Main()
+        /// <param name="args"> Список аргументов. </param>
+        static void Main(string[] args)
         {
-            Console.WriteLine(TriangleMenuItem);
-            Console.WriteLine(SegmentMenuItem);
-
-            ActionType action = ReadAction();
-
-            if (action == ActionType.Triangle)
+            Console.WriteLine("Выберите действие: Triangle или Segment");
+            ActionType actionType = GetActionType();
+            switch (actionType)
             {
-                double x1 = ReadNumber("x1 = ");
-                double y1 = ReadNumber("y1 = ");
-                double x2 = ReadNumber("x2 = ");
-                double y2 = ReadNumber("y2 = ");
-                double x3 = ReadNumber("x3 = ");
-                double y3 = ReadNumber("y3 = ");
+                case ActionType.Triangle:
+                    {
+                        double x1 = GetDouble("x1 = ");
+                        double y1 = GetDouble("y1 = ");
+                        double x2 = GetDouble("x2 = ");
+                        double y2 = GetDouble("y2 = ");
+                        double x3 = GetDouble("x3 = ");
+                        double y3 = GetDouble("y3 = ");
 
-                double area = Area(x1, y1, x2, y2, x3, y3);
+                        double a = Length(x1, y1, x2, y2);
+                        double b = Length(x2, y2, x3, y3);
+                        double c = Length(x3, y3, x1, y1);
 
-                if (Math.Abs(area) < Epsilon)
-                {
-                    Console.WriteLine("Такого треугольника не существует");
-                }
-                else
-                {
-                    double perimeter = Perimeter(x1, y1, x2, y2, x3, y3);
-                    Console.WriteLine($"Периметр = {perimeter}");
-                    Console.WriteLine($"Площадь = {area}");
-                }
-            }
-            else
-            {
-                double x1 = ReadNumber("x1 = ");
-                double y1 = ReadNumber("y1 = ");
-                double x2 = ReadNumber("x2 = ");
-                double y2 = ReadNumber("y2 = ");
+                        if (a + b <= c || a + c <= b || b + c <= a)
+                        {
+                            Exit("Такого треугольника не существует", ErrorCode.DomainTriangle);
+                        }
 
-                Console.WriteLine($"Длина отрезка = {Length(x1, y1, x2, y2)}");
+                        double perimeter = Perimeter(a, b, c);
+                        double area = Area(x1, y1, x2, y2, x3, y3);
+                        Console.WriteLine($"Периметр = {perimeter}");
+                        Console.WriteLine($"Площадь = {area}");
+                        break;
+                    }
+                case ActionType.Segment:
+                    {
+                        double x1 = GetDouble("x1 = ");
+                        double y1 = GetDouble("y1 = ");
+                        double x2 = GetDouble("x2 = ");
+                        double y2 = GetDouble("y2 = ");
+
+                        Console.WriteLine($"Длина отрезка = {Length(x1, y1, x2, y2)}");
+                        break;
+                    }
+                default:
+                    {
+                        Exit("Неправильный выбор действия", ErrorCode.ActionType);
+                        break;
+                    }
             }
         }
 
         /// <summary>
-        /// Спрашивает у пользователя, что считать, пока он не введёт 1 или 2.
+        /// Получает действие от пользователя.
         /// </summary>
-        /// <returns>Выбранное действие.</returns>
-        static ActionType ReadAction()
+        /// <returns> Действие. </returns>
+        private static ActionType GetActionType()
         {
-            int choice;
             Console.Write("Ваш выбор: ");
-
-            while (!int.TryParse(Console.ReadLine(), out choice)
-                   || (choice != (int)ActionType.Triangle && choice != (int)ActionType.Segment))
+            string? input = Console.ReadLine();
+            if (!Enum.TryParse(input, ignoreCase: true, out ActionType result))
             {
-                Console.Write("Ошибка. Введите 1 или 2: ");
+                Exit("Неправильный выбор", ErrorCode.ConvertEnum);
             }
 
-            return (ActionType)choice;
+            return result;
         }
 
         /// <summary>
-        /// Спрашивает у пользователя число, пока он не введёт его правильно.
+        /// Получает вещественное число.
         /// </summary>
-        /// <param name="message">Приглашение, которое показывается перед вводом.</param>
-        /// <returns>Введённое пользователем число.</returns>
-        static double ReadNumber(string message)
+        /// <param name="message"> Сообщение пользователю. </param>
+        /// <returns> Вещественное число. </returns>
+        private static double GetDouble(string message)
         {
-            double number;
             Console.Write(message);
-
-            while (!double.TryParse(Console.ReadLine(), out number))
+            string? input = Console.ReadLine();
+            if (!double.TryParse(input, out double result))
             {
-                Console.Write("Ошибка. Введите число ещё раз: ");
+                Exit("Введено не вещественное число", ErrorCode.ConvertToDouble);
             }
 
-            return number;
+            return result;
+        }
+
+        /// <summary>
+        /// Аварийно завершает программу с заданным кодом ошибки.
+        /// </summary>
+        /// <param name="message"> Сообщение пользователю. </param>
+        /// <param name="errorCode"> Код ошибки. </param>
+        private static void Exit(string message, ErrorCode errorCode)
+        {
+            Console.WriteLine(message);
+            Environment.Exit((int)errorCode);
         }
 
         /// <summary>
         /// Считает длину отрезка между двумя точками.
         /// </summary>
-        /// <param name="x1">Абсцисса первой точки.</param>
-        /// <param name="y1">Ордината первой точки.</param>
-        /// <param name="x2">Абсцисса второй точки.</param>
-        /// <param name="y2">Ордината второй точки.</param>
-        /// <returns>Длина отрезка.</returns>
-        static double Length(double x1, double y1, double x2, double y2)
+        /// <param name="x1"> Абсцисса первой точки. </param>
+        /// <param name="y1"> Ордината первой точки. </param>
+        /// <param name="x2"> Абсцисса второй точки. </param>
+        /// <param name="y2"> Ордината второй точки. </param>
+        /// <returns> Длина отрезка. </returns>
+        private static double Length(double x1, double y1, double x2, double y2)
         {
             return Math.Sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
         }
@@ -135,32 +152,26 @@ namespace Task_2_1
         /// <summary>
         /// Считает периметр треугольника как сумму трёх сторон.
         /// </summary>
-        /// <param name="x1">Абсцисса первой вершины.</param>
-        /// <param name="y1">Ордината первой вершины.</param>
-        /// <param name="x2">Абсцисса второй вершины.</param>
-        /// <param name="y2">Ордината второй вершины.</param>
-        /// <param name="x3">Абсцисса третьей вершины.</param>
-        /// <param name="y3">Ордината третьей вершины.</param>
-        /// <returns>Периметр треугольника.</returns>
-        static double Perimeter(double x1, double y1, double x2, double y2, double x3, double y3)
+        /// <param name="a"> Длина первой стороны. </param>
+        /// <param name="b"> Длина второй стороны. </param>
+        /// <param name="c"> Длина третьей стороны. </param>
+        /// <returns> Периметр треугольника. </returns>
+        private static double Perimeter(double a, double b, double c)
         {
-            double a = Length(x1, y1, x2, y2);
-            double b = Length(x2, y2, x3, y3);
-            double c = Length(x3, y3, x1, y1);
             return a + b + c;
         }
 
         /// <summary>
         /// Считает площадь треугольника по координатам вершин.
         /// </summary>
-        /// <param name="x1">Абсцисса первой вершины.</param>
-        /// <param name="y1">Ордината первой вершины.</param>
-        /// <param name="x2">Абсцисса второй вершины.</param>
-        /// <param name="y2">Ордината второй вершины.</param>
-        /// <param name="x3">Абсцисса третьей вершины.</param>
-        /// <param name="y3">Ордината третьей вершины.</param>
-        /// <returns>Площадь треугольника.</returns>
-        static double Area(double x1, double y1, double x2, double y2, double x3, double y3)
+        /// <param name="x1"> Абсцисса первой вершины. </param>
+        /// <param name="y1"> Ордината первой вершины. </param>
+        /// <param name="x2"> Абсцисса второй вершины. </param>
+        /// <param name="y2"> Ордината второй вершины. </param>
+        /// <param name="x3"> Абсцисса третьей вершины. </param>
+        /// <param name="y3"> Ордината третьей вершины. </param>
+        /// <returns> Площадь треугольника. </returns>
+        private static double Area(double x1, double y1, double x2, double y2, double x3, double y3)
         {
             return Math.Abs((x2 - x1) * (y3 - y1) - (x3 - x1) * (y2 - y1)) / 2;
         }
