@@ -2,11 +2,15 @@
 
 namespace Task_3_1
 {
+    /// <summary>
+    /// Точка входа в программу.
+    /// </summary>
     internal class Program
     {
         /// <summary>
         /// Основная функция.
         /// </summary>
+        /// <param name="args"> Список аргументов. </param>
         static void Main(string[] args)
         {
             const double a = 1;
@@ -25,10 +29,12 @@ namespace Task_3_1
         /// <summary>
         /// Получает вещественное число с клавиатуры.
         /// </summary>
+        /// <param name="message"> Сообщение пользователю. </param>
+        /// <returns> Вещественное число, введённое с клавиатуры. </returns>
         private static double GetDouble(string message)
         {
             Console.Write(message);
-            string input = Console.ReadLine();
+            string? input = Console.ReadLine();
 
             if (!double.TryParse(input, out double result))
             {
@@ -40,8 +46,10 @@ namespace Task_3_1
         }
 
         /// <summary>
-        /// Проверяет, что left меньше right.
+        /// Проверяет, что левая граница отрезка меньше правой.
         /// </summary>
+        /// <param name="left"> Левая граница отрезка. </param>
+        /// <param name="right"> Правая граница отрезка. </param>
         private static void CheckRange(double left, double right)
         {
             if (left >= right)
@@ -52,8 +60,10 @@ namespace Task_3_1
         }
 
         /// <summary>
-        /// Получает положительное число для шага.
+        /// Получает строго положительное вещественное число.
         /// </summary>
+        /// <param name="message"> Сообщение пользователю. </param>
+        /// <returns> Положительное вещественное число. </returns>
         private static double GetpositiveNumber(string message)
         {
             double result = GetDouble(message);
@@ -68,8 +78,14 @@ namespace Task_3_1
         }
 
         /// <summary>
-        /// Выводит таблицу значений функции на отрезке.
+        /// Выводит таблицу значений функции на заданном отрезке.
         /// </summary>
+        /// <param name="left"> Левая граница отрезка. </param>
+        /// <param name="right"> Правая граница отрезка. </param>
+        /// <param name="step"> Шаг изменения аргумента. </param>
+        /// <param name="a"> Константа a. </param>
+        /// <param name="b"> Константа b. </param>
+        /// <param name="c"> Константа c. </param>
         private static void Iterate(double left, double right, double step, double a, double b, double c)
         {
             Console.WriteLine("\nx\t\ty");
@@ -93,16 +109,24 @@ namespace Task_3_1
         }
 
         /// <summary>
-        /// Проверяет, попадает ли x в область допустимых значений (ОДЗ).
+        /// Проверяет, попадает ли переменная x в область допустимых значений (ОДЗ).
         /// </summary>
+        /// <param name="c"> Константа c. </param>
+        /// <param name="x"> Переменная x. </param>
+        /// <returns> true, если функция определена; иначе false. </returns>
         private static bool IsExist(double c, double x)
         {
             return Math.Abs(x) - c >= 0;
         }
 
         /// <summary>
-        /// Вычисляет значение функции по формуле.
+        /// Получает расчёт функции.
         /// </summary>
+        /// <param name="a"> Константа a. </param>
+        /// <param name="b"> Константа b. </param>
+        /// <param name="c"> Константа c. </param>
+        /// <param name="x"> Переменная x. </param>
+        /// <returns> Значение функции. </returns>
         private static double GetResult(double a, double b, double c, double x)
         {
             return a * Math.Pow(x, 3) * Math.Sin(x) + b * Math.Sqrt(Math.Abs(x) - c) + (2.0 / 5.0) * c * Math.Log(x * x + 1);
