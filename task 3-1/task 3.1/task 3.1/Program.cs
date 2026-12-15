@@ -21,7 +21,7 @@ namespace Task_3_1
             double right = GetDouble("Введите right = ");
             CheckRange(left, right);
 
-            double step = GetpositiveNumber("Введите step = ");
+            double step = GetPositiveNumber("Введите step = ");
 
             Iterate(left, right, step, a, b, c);
         }
@@ -39,7 +39,7 @@ namespace Task_3_1
             if (!double.TryParse(input, out double result))
             {
                 Console.WriteLine("Ошибка: введено не число.");
-                Environment.Exit(0);
+                Environment.Exit(1);
             }
 
             return result;
@@ -55,23 +55,23 @@ namespace Task_3_1
             if (left >= right)
             {
                 Console.WriteLine("Ошибка: left должно быть меньше right.");
-                Environment.Exit(0);
+                Environment.Exit(1);
             }
         }
 
         /// <summary>
-        /// Получает строго положительное вещественное число.
+        /// Получает положительное вещественное число с клавиатуры.
         /// </summary>
         /// <param name="message"> Сообщение пользователю. </param>
         /// <returns> Положительное вещественное число. </returns>
-        private static double GetpositiveNumber(string message)
+        private static double GetPositiveNumber(string message)
         {
             double result = GetDouble(message);
 
             if (result <= 0)
             {
                 Console.WriteLine("Ошибка: шаг должен быть больше нуля.");
-                Environment.Exit(0);
+                Environment.Exit(1);
             }
 
             return result;
@@ -89,7 +89,7 @@ namespace Task_3_1
         private static void Iterate(double left, double right, double step, double a, double b, double c)
         {
             Console.WriteLine("\nx\t\ty");
-            Console.WriteLine("-------------------------");
+            Console.WriteLine("------------------------");
 
             double x = left;
             while (x <= right)
@@ -101,7 +101,7 @@ namespace Task_3_1
                 }
                 else
                 {
-                    Console.WriteLine($"{Math.Round(x, 3)}\t\tФункция не существует");
+                    Console.WriteLine($"{Math.Round(x, 3)}\t\tфункция не существует");
                 }
 
                 x = x + step;
@@ -118,7 +118,7 @@ namespace Task_3_1
         {
             return Math.Abs(x) - c >= 0;
         }
-
+        
         /// <summary>
         /// Получает расчёт функции.
         /// </summary>
